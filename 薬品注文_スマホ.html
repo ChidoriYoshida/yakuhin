@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>薬品注文フォーム</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:#f0f4f8;color:#222;min-height:100vh;}
+
+/* ヘッダー */
+header{background:#2563eb;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+header h1{font-size:18px;font-weight:700;letter-spacing:0.03em;}
+header p{font-size:12px;opacity:0.85;margin-top:2px;}
+
+/* お知らせ */
+#notice-box{background:#fef3c7;border-left:4px solid #f59e0b;margin:12px;padding:10px 12px;border-radius:6px;display:none;}
+#notice-box p{font-size:13px;color:#92400e;line-height:1.5;}
+
+/* セクション */
+.section{background:#fff;margin:12px;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+.section-header{padding:12px 16px;background:#eff6ff;border-bottom:1px solid #dbeafe;display:flex;align-items:center;gap:8px;}
+.section-header h2{font-size:15px;font-weight:700;color:#1e40af;}
+
+/* ステップ表示 */
+#step-select-farm{padding:16px;}
+#step-select-farm h2{font-size:15px;font-weight:600;margin-bottom:12px;color:#374151;}
+.farm-btn{display:block;width:100%;padding:16px;margin-bottom:10px;border:2px solid #2563eb;border-radius:10px;background:#fff;color:#2563eb;font-size:17px;font-weight:700;text-align:center;cursor:pointer;transition:all 0.15s;}
+.farm-btn:active{background:#2563eb;color:#fff;}
+
+/* 部署・担当者入力 */
+#step-info{padding:16px;}
+.form-row{margin-bottom:14px;}
+.form-row label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;}
+.form-row input, .form-row select{width:100%;padding:12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:16px;background:#fff;-webkit-appearance:none;}
+.form-row input:focus, .form-row select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.15);}
+
+/* 薬品リスト */
+#step-order{padding-bottom:80px;}
+.supplier-block{margin-bottom:0;}
+.supplier-name{padding:10px 16px;background:#f8fafc;font-size:13px;font-weight:700;color:#475569;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;text-transform:uppercase;letter-spacing:0.03em;}
+.item-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #f1f5f9;gap:12px;}
+.item-row.stopped{background:#fafafa;opacity:0.6;}
+.item-check{width:24px;height:24px;min-width:24px;accent-color:#2563eb;cursor:pointer;}
+.item-info{flex:1;min-width:0;}
+.item-name{font-size:15px;font-weight:500;line-height:1.3;}
+.item-name.stopped-text{color:#9ca3af;text-decoration:line-through;}
+.item-stop-label{display:inline-block;background:#fef2f2;color:#dc2626;font-size:11px;padding:2px 6px;border-radius:4px;margin-top:3px;font-weight:600;}
+.item-stop-alt{font-size:12px;color:#6b7280;margin-top:2px;}
+.item-qty-wrap{display:flex;align-items:center;gap:6px;}
+.qty-btn{width:34px;height:34px;border:1.5px solid #d1d5db;border-radius:8px;background:#f9fafb;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:300;color:#374151;}
+.qty-btn:active{background:#e5e7eb;}
+.qty-input{width:48px;height:34px;border:1.5px solid #d1d5db;border-radius:8px;text-align:center;font-size:16px;font-weight:600;color:#111;}
+.qty-input:focus{outline:none;border-color:#2563eb;}
+
+/* 備考欄 */
+#notes-section{padding:16px;}
+#notes-section label{font-size:14px;font-weight:600;color:#374151;display:block;margin-bottom:8px;}
+#order-notes{width:100%;min-height:80px;padding:10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:15px;resize:vertical;}
+#order-notes:focus{outline:none;border-color:#2563eb;}
+
+/* 送信ボタン */
+#submit-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;padding:12px 16px;box-shadow:0 -2px 10px rgba(0,0,0,0.08);}
+#btn-submit{width:100%;padding:16px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;letter-spacing:0.04em;}
+#btn-submit:active{background:#15803d;}
+#btn-submit:disabled{background:#9ca3af;cursor:not-allowed;}
+
+/* 確認画面 */
+#step-confirm{padding:16px;}
+.confirm-info{background:#eff6ff;border-radius:8px;padding:12px 14px;margin-bottom:16px;}
+.confirm-info p{font-size:14px;color:#1e40af;margin-bottom:4px;}
+.confirm-info p:last-child{margin-bottom:0;}
+.confirm-info span{font-weight:700;}
+.confirm-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;}
+.confirm-table th{background:#f1f5f9;padding:8px 10px;text-align:left;font-size:12px;color:#475569;border:1px solid #e2e8f0;}
+.confirm-table td{padding:9px 10px;border:1px solid #e2e8f0;vertical-align:top;}
+.confirm-table tr:nth-child(even) td{background:#f8fafc;}
+.confirm-notes{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;font-size:13px;color:#78350f;margin-bottom:16px;}
+.confirm-actions{display:flex;gap:10px;}
+.confirm-actions button{flex:1;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;}
+#btn-back{background:#f1f5f9;color:#374151;}
+#btn-back:active{background:#e2e8f0;}
+#btn-send{background:#16a34a;color:#fff;}
+#btn-send:active{background:#15803d;}
+
+/* 完了画面 */
+#step-done{padding:32px 16px;text-align:center;}
+#step-done .done-icon{font-size:64px;margin-bottom:16px;}
+#step-done h2{font-size:22px;font-weight:700;color:#15803d;margin-bottom:10px;}
+#step-done p{font-size:15px;color:#374151;margin-bottom:8px;line-height:1.6;}
+#btn-new-order{margin-top:24px;padding:14px 32px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;}
+
+/* ローディング */
+#loading{position:fixed;inset:0;background:rgba(255,255,255,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;}
+#loading p{font-size:15px;color:#374151;margin-top:12px;}
+.spinner{width:40px;height:40px;border:4px solid #dbeafe;border-top:4px solid #2563eb;border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* エラー */
+.error-msg{color:#dc2626;font-size:13px;margin-top:4px;display:none;}
+
+/* ナビ */
+.nav-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.back-link{font-size:14px;color:#2563eb;cursor:pointer;text-decoration:underline;padding:4px 0;}
+
+/* 選択中バッジ */
+#selected-count{background:#2563eb;color:#fff;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;margin-left:auto;}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>データを読み込み中...</p>
+</div>
+
+<header>
+  <h1>💊 薬品注文フォーム</h1>
+  <p id="header-sub">農場担当者用</p>
+</header>
+
+<div id="notice-box">
+  <p id="notice-text"></p>
+</div>
+
+<!-- ステップ1: 農場選択 -->
+<div id="step-select-farm" style="display:none;">
+  <h2>どちらの農場ですか？</h2>
+  <button class="farm-btn" onclick="selectFarm('古井農場')">🏡 古井農場</button>
+  <button class="farm-btn" onclick="selectFarm('溝辺農場')">🏡 溝辺農場</button>
+</div>
+
+<!-- ステップ2: 部署・担当者入力 -->
+<div id="step-info" style="display:none;">
+  <div class="nav-row">
+    <span class="back-link" onclick="goStep(1)">← 農場選択に戻る</span>
+  </div>
+  <div class="form-row">
+    <label>農場</label>
+    <input id="farm-display" type="text" readonly style="background:#f9fafb;color:#6b7280;">
+  </div>
+  <div class="form-row">
+    <label>部署名 <span style="color:#dc2626;">*</span></label>
+    <input id="dept-input" type="text" placeholder="例：繁殖部、肥育部" maxlength="30">
+    <div class="error-msg" id="err-dept">部署名を入力してください</div>
+  </div>
+  <div class="form-row">
+    <label>担当者名 <span style="color:#dc2626;">*</span></label>
+    <input id="name-input" type="text" placeholder="例：山田 太郎" maxlength="20">
+    <div class="error-msg" id="err-name">担当者名を入力してください</div>
+  </div>
+  <div class="form-row">
+    <label>注文希望日（任意）</label>
+    <input id="date-input" type="date">
+  </div>
+  <button class="farm-btn" onclick="goToOrder()" style="margin-top:8px;">薬品を選ぶ →</button>
+</div>
+
+<!-- ステップ3: 薬品選択 -->
+<div id="step-order" style="display:none;">
+  <div style="padding:12px 16px 0;">
+    <div class="nav-row">
+      <span class="back-link" onclick="goStep(2)">← 情報入力に戻る</span>
+      <span id="selected-count" style="display:none;">0品選択中</span>
+    </div>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:8px;">必要な薬品にチェックを入れ、数量を入力してください。</p>
+  </div>
+  <div id="items-list"></div>
+  <div class="section" id="notes-section">
+    <label>備考・連絡事項（任意）</label>
+    <textarea id="order-notes" placeholder="特記事項があれば入力してください"></textarea>
+  </div>
+  <div id="submit-bar">
+    <button id="btn-submit" onclick="goToConfirm()" disabled>注文内容を確認する →</button>
+  </div>
+</div>
+
+<!-- ステップ4: 確認画面 -->
+<div id="step-confirm" style="display:none;">
+  <div class="nav-row">
+    <span class="back-link" onclick="goStep(3)">← 薬品選択に戻る</span>
+  </div>
+  <h2 style="font-size:17px;font-weight:700;margin-bottom:14px;">注文内容の確認</h2>
+  <div class="confirm-info" id="confirm-info"></div>
+  <table class="confirm-table" id="confirm-table">
+    <thead><tr><th>メーカー</th><th>薬品名</th><th>数量</th></tr></thead>
+    <tbody id="confirm-tbody"></tbody>
+  </table>
+  <div class="confirm-notes" id="confirm-notes" style="display:none;"></div>
+  <div class="confirm-actions">
+    <button id="btn-back" onclick="goStep(3)">← 修正する</button>
+    <button id="btn-send" onclick="submitOrder()">📤 注文を送信</button>
+  </div>
+</div>
+
+<!-- ステップ5: 完了 -->
+<div id="step-done" style="display:none;">
+  <div class="done-icon">✅</div>
+  <h2>注文を送信しました</h2>
+  <p id="done-msg"></p>
+  <p style="color:#6b7280;font-size:13px;">本社・管理者に通知されます。</p>
+  <button id="btn-new-order" onclick="resetAll()">新しい注文を入力する</button>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxi5J9Dk2YsxsasJEe70O3yewKhpBay3SPYNMW0rGfUWoqULnz48DSpGFZA7slIGuo4dA/exec';
+
+let SUPPLIERS = {};
+let PRESETS = {};
+let STOPPED = {};
+let noticeData = {msg:'', updatedAt:''};
+
+let currentFarm = '';
+let currentStep = 0;
+let orderItems = {}; // { "supplier__item": {supplier, item, qty} }
+
+// ===== GASからデータ読み込み =====
+function loadFromGAS() {
+  return new Promise((resolve) => {
+    const cbName = 'gasSmartphoneCb_' + Date.now();
+    const script = document.createElement('script');
+    let done = false;
+    window[cbName] = function(data) {
+      done = true;
+      delete window[cbName];
+      if (document.body.contains(script)) document.body.removeChild(script);
+      if (data && data.SUPPLIERS) {
+        Object.assign(SUPPLIERS, data.SUPPLIERS);
+        if (data.PRESETS) Object.assign(PRESETS, data.PRESETS);
+        if (data.STOPPED) Object.assign(STOPPED, data.STOPPED);
+        if (data.noticeData) Object.assign(noticeData, data.noticeData);
+        resolve(true);
+      } else {
+        resolve(false);
+      }
+    };
+    script.onerror = function() {
+      done = true;
+      delete window[cbName];
+      resolve(false);
+    };
+    setTimeout(() => {
+      if (!done) {
+        done = true;
+        delete window[cbName];
+        if (document.body.contains(script)) document.body.removeChild(script);
+        resolve(false);
+      }
+    }, 8000);
+    script.src = GAS_URL + '?action=load&callback=' + cbName + '&_=' + Date.now();
+    document.body.appendChild(script);
+  });
+}
+
+// ===== GASへ注文送信 =====
+async function sendOrderToGAS(orderData) {
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({action: 'submitOrder', order: orderData})
+    });
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+// ===== 初期化 =====
+window.addEventListener('DOMContentLoaded', async function() {
+  document.getElementById('loading').style.display = 'flex';
+  const ok = await loadFromGAS();
+  document.getElementById('loading').style.display = 'none';
+  if (!ok || Object.keys(SUPPLIERS).length === 0) {
+    // 読み込み失敗でも画面は表示する（薬品リストで警告を出す）
+    document.getElementById('loading').style.display = 'none';
+  }
+  showNotice();
+  goStep(1);
+});
+
+function showNotice() {
+  if (noticeData && noticeData.msg && noticeData.msg.trim()) {
+    document.getElementById('notice-text').textContent = '📢 ' + noticeData.msg;
+    document.getElementById('notice-box').style.display = 'block';
+  }
+}
+
+// ===== ステップ遷移 =====
+function goStep(n) {
+  document.getElementById('step-select-farm').style.display = 'none';
+  document.getElementById('step-info').style.display = 'none';
+  document.getElementById('step-order').style.display = 'none';
+  document.getElementById('step-confirm').style.display = 'none';
+  document.getElementById('step-done').style.display = 'none';
+  document.getElementById('submit-bar').style.display = 'none';
+
+  currentStep = n;
+  if (n === 1) {
+    document.getElementById('step-select-farm').style.display = 'block';
+  } else if (n === 2) {
+    document.getElementById('step-info').style.display = 'block';
+  } else if (n === 3) {
+    buildItemList();
+    document.getElementById('step-order').style.display = 'block';
+    document.getElementById('submit-bar').style.display = 'block';
+    updateSubmitBtn();
+  } else if (n === 4) {
+    buildConfirm();
+    document.getElementById('step-confirm').style.display = 'block';
+  } else if (n === 5) {
+    document.getElementById('step-done').style.display = 'block';
+  }
+  window.scrollTo(0, 0);
+}
+
+// ===== 農場選択 =====
+function selectFarm(farm) {
+  currentFarm = farm;
+  document.getElementById('farm-display').value = farm;
+  document.getElementById('header-sub').textContent = farm;
+  orderItems = {};
+  goStep(2);
+}
+
+// ===== 情報入力 → 次へ =====
+function goToOrder() {
+  let ok = true;
+  const dept = document.getElementById('dept-input').value.trim();
+  const name = document.getElementById('name-input').value.trim();
+  const errDept = document.getElementById('err-dept');
+  const errName = document.getElementById('err-name');
+  errDept.style.display = 'none';
+  errName.style.display = 'none';
+  if (!dept) { errDept.style.display = 'block'; ok = false; }
+  if (!name) { errName.style.display = 'block'; ok = false; }
+  if (ok) goStep(3);
+}
+
+// ===== 薬品リスト構築 =====
+function stopKey(supplier, item) {
+  return supplier + '__' + item;
+}
+
+function buildItemList() {
+  const container = document.getElementById('items-list');
+  container.innerHTML = '';
+
+  // SUPPLIERSにデータがない場合
+  if (!SUPPLIERS || Object.keys(SUPPLIERS).length === 0) {
+    container.innerHTML = '<div style="padding:24px;text-align:center;color:#9ca3af;font-size:14px;">⚠️ データを読み込めませんでした。<br>ページを再読み込みしてください。</div>';
+    return;
+  }
+
+  // 定番リスト（PRESETS）から当農場の薬品を取得
+  const preset = PRESETS[currentFarm] || [];
+
+  if (preset.length === 0) {
+    // 定番リストがない場合は全サプライヤーの全品を表示
+    for (const [supplier, items] of Object.entries(SUPPLIERS)) {
+      if (Array.isArray(items) && items.length > 0) {
+        renderSupplierBlock(container, supplier, items);
+      }
+    }
+    return;
+  }
+
+  // 定番リストがある場合はその薬品のみ表示
+  for (const group of preset) {
+    const supplier = group.supplier;
+    const items = group.items || [];
+    if (!supplier || items.length === 0) continue;
+    renderSupplierBlock(container, supplier, items);
+  }
+}
+
+function renderSupplierBlock(container, supplier, items) {
+  if (!items || items.length === 0) return;
+  const block = document.createElement('div');
+  block.className = 'supplier-block';
+
+  const header = document.createElement('div');
+  header.className = 'supplier-name';
+  header.textContent = supplier;
+  block.appendChild(header);
+
+  for (const item of items) {
+    const key = stopKey(supplier, item);
+    const isStopped = STOPPED && STOPPED[key];
+    const stopInfo = isStopped ? STOPPED[key] : null;
+
+    const row = document.createElement('div');
+    row.className = 'item-row' + (isStopped ? ' stopped' : '');
+    row.dataset.key = key;
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'item-check';
+    cb.id = 'cb_' + key;
+    cb.disabled = isStopped;
+    cb.addEventListener('change', () => onCheckChange(key, supplier, item));
+
+    const info = document.createElement('div');
+    info.className = 'item-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'item-name' + (isStopped ? ' stopped-text' : '');
+    nameEl.textContent = item;
+    info.appendChild(nameEl);
+
+    if (isStopped) {
+      const badge = document.createElement('span');
+      badge.className = 'item-stop-label';
+      badge.textContent = '⏸ ' + (stopInfo.reason || '一時停止中');
+      info.appendChild(badge);
+      if (stopInfo.alt) {
+        const alt = document.createElement('div');
+        alt.className = 'item-stop-alt';
+        alt.textContent = '→ 代替：' + stopInfo.alt;
+        info.appendChild(alt);
+      }
+    }
+
+    const qtyWrap = document.createElement('div');
+    qtyWrap.className = 'item-qty-wrap';
+    qtyWrap.id = 'qty_wrap_' + key;
+    qtyWrap.style.display = 'none';
+
+    const btnMinus = document.createElement('button');
+    btnMinus.className = 'qty-btn';
+    btnMinus.textContent = '−';
+    btnMinus.type = 'button';
+    btnMinus.onclick = () => changeQty(key, -1);
+
+    const qtyInput = document.createElement('input');
+    qtyInput.type = 'number';
+    qtyInput.className = 'qty-input';
+    qtyInput.id = 'qty_' + key;
+    qtyInput.value = '1';
+    qtyInput.min = '1';
+    qtyInput.inputMode = 'numeric';
+    qtyInput.addEventListener('change', () => {
+      let v = parseInt(qtyInput.value) || 1;
+      if (v < 1) v = 1;
+      qtyInput.value = v;
+      if (orderItems[key]) orderItems[key].qty = v;
+    });
+
+    const btnPlus = document.createElement('button');
+    btnPlus.className = 'qty-btn';
+    btnPlus.textContent = '+';
+    btnPlus.type = 'button';
+    btnPlus.onclick = () => changeQty(key, 1);
+
+    qtyWrap.appendChild(btnMinus);
+    qtyWrap.appendChild(qtyInput);
+    qtyWrap.appendChild(btnPlus);
+
+    row.appendChild(cb);
+    row.appendChild(info);
+    row.appendChild(qtyWrap);
+    block.appendChild(row);
+  }
+
+  container.appendChild(block);
+}
+
+function onCheckChange(key, supplier, item) {
+  const cb = document.getElementById('cb_' + key);
+  const qtyWrap = document.getElementById('qty_wrap_' + key);
+  if (cb.checked) {
+    qtyWrap.style.display = 'flex';
+    orderItems[key] = {supplier, item, qty: 1};
+  } else {
+    qtyWrap.style.display = 'none';
+    delete orderItems[key];
+  }
+  updateSubmitBtn();
+  updateSelectedCount();
+}
+
+function changeQty(key, delta) {
+  const input = document.getElementById('qty_' + key);
+  let v = (parseInt(input.value) || 1) + delta;
+  if (v < 1) v = 1;
+  input.value = v;
+  if (orderItems[key]) orderItems[key].qty = v;
+}
+
+function updateSubmitBtn() {
+  const btn = document.getElementById('btn-submit');
+  const count = Object.keys(orderItems).length;
+  btn.disabled = count === 0;
+  if (count > 0) {
+    btn.textContent = '注文内容を確認する (' + count + '品) →';
+  } else {
+    btn.textContent = '注文内容を確認する →';
+  }
+}
+
+function updateSelectedCount() {
+  const badge = document.getElementById('selected-count');
+  const count = Object.keys(orderItems).length;
+  if (count > 0) {
+    badge.style.display = 'inline-block';
+    badge.textContent = count + '品選択中';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ===== 確認画面 =====
+function goToConfirm() {
+  if (Object.keys(orderItems).length === 0) return;
+  goStep(4);
+}
+
+function buildConfirm() {
+  const farm = currentFarm;
+  const dept = document.getElementById('dept-input').value.trim();
+  const name = document.getElementById('name-input').value.trim();
+  const date = document.getElementById('date-input').value;
+  const notes = document.getElementById('order-notes').value.trim();
+
+  // 情報
+  const info = document.getElementById('confirm-info');
+  info.innerHTML =
+    '<p>農場：<span>' + farm + '</span></p>' +
+    '<p>部署：<span>' + dept + '</span>　担当：<span>' + name + '</span></p>' +
+    (date ? '<p>希望日：<span>' + date + '</span></p>' : '');
+
+  // テーブル
+  const tbody = document.getElementById('confirm-tbody');
+  tbody.innerHTML = '';
+  for (const key of Object.keys(orderItems)) {
+    const {supplier, item, qty} = orderItems[key];
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + supplier + '</td><td>' + item + '</td><td style="text-align:center;font-weight:700;">' + qty + '</td>';
+    tbody.appendChild(tr);
+  }
+
+  // 備考
+  const notesEl = document.getElementById('confirm-notes');
+  if (notes) {
+    notesEl.style.display = 'block';
+    notesEl.textContent = '備考：' + notes;
+  } else {
+    notesEl.style.display = 'none';
+  }
+}
+
+// ===== 注文送信 =====
+async function submitOrder() {
+  const btn = document.getElementById('btn-send');
+  btn.disabled = true;
+  btn.textContent = '送信中...';
+
+  const farm = currentFarm;
+  const dept = document.getElementById('dept-input').value.trim();
+  const name = document.getElementById('name-input').value.trim();
+  const date = document.getElementById('date-input').value;
+  const notes = document.getElementById('order-notes').value.trim();
+
+  const items = Object.values(orderItems).map(o => ({
+    supplier: o.supplier,
+    item: o.item,
+    qty: o.qty
+  }));
+
+  const orderData = {
+    farm, dept, name, date, notes, items,
+    submittedAt: new Date().toISOString()
+  };
+
+  const ok = await sendOrderToGAS(orderData);
+
+  // 完了メッセージ
+  const doneMsg = document.getElementById('done-msg');
+  doneMsg.textContent =
+    farm + ' ' + dept + '\n' + name + ' さんの注文（' + items.length + '品）を送信しました。';
+
+  goStep(5);
+}
+
+// ===== リセット =====
+function resetAll() {
+  orderItems = {};
+  currentFarm = '';
+  document.getElementById('dept-input').value = '';
+  document.getElementById('name-input').value = '';
+  document.getElementById('date-input').value = '';
+  document.getElementById('order-notes').value = '';
+  document.getElementById('header-sub').textContent = '農場担当者用';
+  goStep(1);
+}
+</script>
+</body>
+</html>
