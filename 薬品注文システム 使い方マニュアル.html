@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>薬品注文システム 使い方マニュアル</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:#f8fafc;color:#1e293b;line-height:1.7;}
+.container{max-width:860px;margin:0 auto;padding:24px 20px 60px;}
+header{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;padding:28px 32px;border-radius:14px;margin-bottom:28px;box-shadow:0 4px 20px rgba(37,99,235,0.3);}
+header h1{font-size:24px;font-weight:800;letter-spacing:0.02em;}
+header p{font-size:14px;opacity:0.85;margin-top:6px;}
+.toc{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px 22px;margin-bottom:28px;}
+.toc h2{font-size:13px;font-weight:700;color:#475569;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;}
+.toc ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;}
+.toc a{display:inline-block;padding:5px 12px;background:#eff6ff;color:#2563eb;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none;}
+.toc a:hover{background:#dbeafe;}
+section{background:#fff;border-radius:12px;padding:28px 32px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.section-label{display:inline-flex;align-items:center;gap:8px;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:14px;letter-spacing:0.06em;}
+.section-label.green{background:#dcfce7;color:#15803d;}
+h2{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #e2e8f0;}
+h3{font-size:16px;font-weight:700;color:#334155;margin:20px 0 10px;}
+p{margin-bottom:12px;font-size:15px;}
+ol,ul{padding-left:22px;margin-bottom:12px;}
+li{font-size:15px;margin-bottom:6px;}
+.url-box{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;font-size:14px;color:#1e40af;margin:12px 0;word-break:break-all;font-weight:600;}
+.tip{background:#fefce8;border-left:4px solid #eab308;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:14px;}
+.tip strong{color:#854d0e;}
+.note{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:14px;}
+.warn{background:#fef2f2;border-left:4px solid #ef4444;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:14px;}
+.step-row{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;}
+.step-num{width:32px;height:32px;min-width:32px;background:#2563eb;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;margin-top:2px;}
+.step-body{flex:1;}
+.step-body strong{font-size:15px;color:#0f172a;display:block;margin-bottom:4px;}
+.step-body p{margin-bottom:0;color:#475569;font-size:14px;}
+.badge{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700;margin:0 2px;}
+.badge.green{background:#dcfce7;color:#15803d;}
+.badge.yellow{background:#fef9c3;color:#854d0e;}
+.badge.red{background:#fee2e2;color:#991b1b;}
+.divider{border:none;border-top:2px dashed #e2e8f0;margin:28px 0;}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;}
+th{background:#f8fafc;padding:10px 14px;text-align:left;font-weight:700;color:#475569;border:1px solid #e2e8f0;}
+td{padding:10px 14px;border:1px solid #e2e8f0;vertical-align:top;}
+tr:nth-child(even) td{background:#fafafa;}
+footer{text-align:center;padding:20px;font-size:13px;color:#94a3b8;}
+@media(max-width:600px){section{padding:20px 16px;}h2{font-size:17px;}.step-row{gap:10px;}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>💊 薬品注文システム 使い方マニュアル</h1>
+  <p>スマホ版（農場担当者向け）・PC版（管理者向け）</p>
+</header>
+
+<div class="toc">
+  <h2>目次</h2>
+  <ul>
+    <li><a href="#smartphone">📱 スマホ版</a></li>
+    <li><a href="#order-flow">注文の流れ</a></li>
+    <li><a href="#favorites">⭐ お気に入り</a></li>
+    <li><a href="#history">🕐 注文履歴</a></li>
+    <li><a href="#pc">💻 PC管理者版</a></li>
+    <li><a href="#inbox">📥 注文受信</a></li>
+    <li><a href="#import">注文取り込み</a></li>
+    <li><a href="#master">薬品マスター</a></li>
+  </ul>
+</div>
+
+<!-- ===== スマホ版 ===== -->
+<section id="smartphone">
+  <div class="section-label">📱 農場担当者向け</div>
+  <h2>スマホ版 使い方マニュアル</h2>
+  <p>スマートフォンから薬品注文を送信するための専用フォームです。インターネットに接続したスマホがあれば、どこからでも使えます。</p>
+
+  <h3>アクセス方法</h3>
+  <div class="url-box">🔗 https://chidoriyoshida.github.io/yakuhin/</div>
+  <div class="tip">
+    <strong>💡 ホーム画面に追加すると便利！</strong><br>
+    iPhone（Safari）: 画面下の共有ボタン →「ホーム画面に追加」<br>
+    Android（Chrome）: 右上メニュー →「ホーム画面に追加」<br>
+    アイコンから起動できるようになります。
+  </div>
+
+  <h3 id="order-flow">注文の流れ（全7ステップ）</h3>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body"><strong>農場を選ぶ</strong><p>「🏡 古井農場」または「🏡 溝辺農場」をタップします。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body"><strong>部署・担当者情報を入力</strong><p>部署名（必須）・担当者名（必須）を入力し、必要であれば注文希望日を選択。「薬品を選ぶ →」ボタンをタップ。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">3</div>
+    <div class="step-body"><strong>薬品を選択する</strong><p>メーカー別に薬品リストが表示されます。チェックボックスをタップして選択し、「−」「＋」で数量調整（直接入力も可）。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">4</div>
+    <div class="step-body"><strong>備考を入力（任意）</strong><p>特記事項があれば画面下部の備考欄に入力します。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">5</div>
+    <div class="step-body"><strong>注文内容を確認する</strong><p>「注文内容を確認する（〇品）→」ボタンをタップ。確認画面で農場・部署・担当者・薬品リストを確認します。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">6</div>
+    <div class="step-body"><strong>送信する</strong><p>「📤 注文を送信」ボタンをタップ。「送信しました」画面が出たら完了です。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">7</div>
+    <div class="step-body"><strong>修正したい場合</strong><p>確認画面の「← 修正する」ボタンで薬品選択に戻れます。</p></div>
+  </div>
+
+  <div class="warn">
+    <strong>⏸ 一時停止中の薬品について</strong><br>
+    グレーアウトされた薬品は現在注文できません。代替品がある場合は表示されます。管理者にお問い合わせください。
+  </div>
+</section>
+
+<!-- ===== お気に入り ===== -->
+<section id="favorites">
+  <div class="section-label">⭐ 便利機能</div>
+  <h2>お気に入り機能</h2>
+  <p>よく注文する薬品をお気に入り登録しておくと、次回から薬品リストの一番上にまとめて表示されます。</p>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body"><strong>薬品行の右側にある ⭐ ボタンをタップ</strong><p>星が黄色になったら登録完了。再タップで解除できます。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body"><strong>次回から「⭐ お気に入り」セクションに表示</strong><p>薬品リストの一番上に登録済み薬品がまとめて表示され、素早く選択できます。</p></div>
+  </div>
+
+  <div class="note">
+    <strong>✅ お気に入りはスマホに保存されます</strong><br>
+    ブラウザのデータが保持される限り、次回以降も引き継がれます。機種変更・ブラウザ変更時はリセットされます。
+  </div>
+</section>
+
+<!-- ===== 注文履歴 ===== -->
+<section id="history">
+  <div class="section-label">🕐 便利機能</div>
+  <h2>注文履歴機能</h2>
+  <p>過去に送信した注文の履歴を確認できます。同じ内容で再注文することも可能です。</p>
+
+  <ol>
+    <li>薬品選択画面の上部「🕐 注文履歴」タブをタップ</li>
+    <li>自分（同じ農場・部署・担当者名）の注文履歴が新しい順に表示されます</li>
+    <li>「🔁 同じ内容で注文する」ボタンで前回と同じ品目を即座に読み込めます</li>
+    <li>読み込み後、数量を変更したり品目を追加・削除してから送信できます</li>
+  </ol>
+
+  <div class="tip">
+    <strong>💡 再注文について</strong><br>
+    一時停止中の薬品は自動的にスキップされます。定番リストに追加・削除があった場合も反映されます。
+  </div>
+  <div class="note">
+    <strong>✅ 履歴はスマホに保存されます（最大50件）</strong><br>
+    同じ農場・部署・担当者名の注文のみ表示されます。他の方の履歴は見えません。
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ===== PC管理者版 ===== -->
+<section id="pc">
+  <div class="section-label green">💻 管理者向け</div>
+  <h2>PC管理者版 使い方マニュアル</h2>
+  <p>本社・管理者が薬品定番リストの管理・スマホからの注文受信・印刷用フォームへの取り込みを行うためのシステムです。</p>
+
+  <h3>アクセス方法</h3>
+  <p>Dropboxフォルダ内の <strong>薬品注文システム.html</strong> をダブルクリックして開きます（インターネット接続が必要）。</p>
+
+  <table>
+    <thead><tr><th>機能</th><th>ボタン（画面右上）</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>スマホ注文受信</td><td><span class="badge">📥</span></td><td>スマホから送信された注文を確認・取り込む</td></tr>
+      <tr><td>設定</td><td><span class="badge yellow">⚙</span></td><td>GAS URLの確認・変更</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== スマホ注文受信 ===== -->
+<section id="inbox">
+  <div class="section-label green">📥 注文受信</div>
+  <h2>スマホ注文の受信と確認</h2>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body"><strong>📥 ボタンをクリック</strong><p>画面右上の 📥 ボタンをクリックすると「スマホ注文」ウィンドウが開きます。バッジ（赤い数字）が表示されている場合は未確認の注文があります。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body"><strong>タブで絞り込み</strong><p><span class="badge">すべて</span> <span class="badge yellow">未確認</span> <span class="badge">古井農場</span> <span class="badge">溝辺農場</span> のタブで表示を切り替えられます。デフォルトは「未確認」タブです。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">3</div>
+    <div class="step-body"><strong>注文内容を確認</strong><p>各注文カードに農場・部署・担当者・希望日・薬品リストが表示されます。</p></div>
+  </div>
+</section>
+
+<!-- ===== 注文取り込み ===== -->
+<section id="import">
+  <div class="section-label green">📋 注文取り込み</div>
+  <h2>スマホ注文を注文フォームに取り込む</h2>
+  <p>スマホ注文の内容を、印刷用の注文フォームに自動入力できます。</p>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body"><strong>「📋 注文に取り込む」ボタンをクリック</strong><p>注文カード内の青いボタンをクリックします。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body"><strong>自動入力される</strong><p>スマホ注文ウィンドウが閉じ、農場選択・各薬品の数量が自動入力されます。備考も自動追記されます。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">3</div>
+    <div class="step-body"><strong>手動で追加・修正（任意）</strong><p>自動入力後、手動で薬品を追加したり数量を変更することができます。</p></div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">4</div>
+    <div class="step-body"><strong>印刷する</strong><p>内容を確認したら「印刷」ボタンをクリックして注文書を印刷します。</p></div>
+  </div>
+
+  <div class="note">
+    <strong>✅ 確認済みにするだけの場合</strong><br>
+    「✅ 確認済み」ボタンをクリックすると、取り込まずに確認済みにできます（未確認タブから非表示になります）。
+  </div>
+  <div class="warn">
+    <strong>⚠ 定番リストにない薬品について</strong><br>
+    スマホで選択された薬品が定番リストにない場合は取り込まれず、通知が表示されます。その場合は手動で追加してください。
+  </div>
+</section>
+
+<!-- ===== 薬品マスター管理 ===== -->
+<section id="master">
+  <div class="section-label green">📊 マスター管理</div>
+  <h2>薬品マスターの管理</h2>
+  <p>薬品定番リスト（メーカー・品目・農場別のプリセット・一時停止情報）はスプレッドシートで管理し、PCの管理者版から更新します。</p>
+
+  <h3>定番リストの更新方法</h3>
+  <ol>
+    <li>PCの管理者版で薬品リストを編集する</li>
+    <li>「💾 定番リスト保存」ボタンをクリック</li>
+    <li>スプレッドシートに保存され、スマホ版でも反映されます</li>
+  </ol>
+
+  <h3>一時停止の設定</h3>
+  <p>販売停止・入荷待ちなどで注文できない薬品は「一時停止」設定ができます。設定された薬品はスマホ版でグレーアウト表示され、注文できなくなります。代替品も設定可能です。</p>
+
+  <table>
+    <thead><tr><th>状態</th><th>スマホ表示</th><th>注文可否</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge green">通常</span></td><td>通常表示</td><td>✅ 注文可</td></tr>
+      <tr><td><span class="badge red">一時停止</span></td><td>グレーアウト・停止理由と代替品を表示</td><td>❌ 注文不可</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <strong>💡 Googleスプレッドシートのシート名について</strong><br>
+    システムが参照するシートの名前は以下の通りです。変更しないでください。<br>
+    ・<strong>薬品マスター</strong>（定番リスト）<br>
+    ・<strong>注文受信</strong>（スマホからの注文データ）
+  </div>
+</section>
+
+<footer>薬品注文システム 使い方マニュアル ― 2026年12月版</footer>
+</div>
+</body>
+</html>
